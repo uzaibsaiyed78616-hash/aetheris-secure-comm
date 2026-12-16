@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.db
+*.sqlite3
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/release/
+.env
