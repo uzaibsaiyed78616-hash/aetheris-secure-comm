@@ -11,6 +11,13 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import { verifyJwtToken } from "./utils/jwtAuth";
 
+const API_BASE = (
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+const WS_BASE = API_BASE.replace(/^http(s?):\/\//i, (_, s) =>
+  s ? "wss://" : "ws://",
+);
+
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState("radar");
@@ -70,7 +77,7 @@ export default function App() {
     const currentUsername =
       localStorage.getItem("mesh_username") ||
       "Operator_" + Math.floor(Math.random() * 1000);
-    const wsUrl = `ws://localhost:5000/api/ws/mesh/${encodeURIComponent(currentUsername)}`;
+    const wsUrl = `${WS_BASE}/api/ws/mesh/${encodeURIComponent(currentUsername)}`;
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
@@ -127,7 +134,7 @@ export default function App() {
             text: data.content,
             file: data.file_data || null,
             fileType: data.fileType || "file",
-            hopCount: (data.hopCount || 0) + 1, // Increment hop count on relay pass
+            hopCount: (data.hopCount || 0) + 1,
             timestamp:
               data.timestamp ||
               new Date().toLocaleTimeString([], {

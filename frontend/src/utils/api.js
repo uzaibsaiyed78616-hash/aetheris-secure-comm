@@ -1,12 +1,12 @@
-// Dynamic host detection taaki laptop aur phone dono par chal sake
-const API_HOST = window.location.hostname;
-const API_URL = `http://${API_HOST}:5000/api/auth`;
+const API_BASE = (
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+const API_URL = `${API_BASE}/api/auth`;
 
 export const registerUser = async (userData) => {
-  // Backend ke Pydantic model ke mutabik fields ko map kar rahe hain
   const payload = {
     username: userData.username,
-    device_alias: userData.deviceAlias || userData.device_alias, // Dono handle ho jayenge
+    device_alias: userData.deviceAlias || userData.device_alias,
     password: userData.password,
     role: userData.role || "user",
   };
@@ -49,7 +49,6 @@ export const loginUser = async (credentials) => {
     throw new Error(data.detail || data.message || "Login failed");
   }
 
-  // Backend se milne wale saare credentials aur tokens ko securely store kar lo
   if (data.token) {
     localStorage.setItem("token", data.token);
     localStorage.setItem("mesh_jwt_token", data.token);

@@ -14,6 +14,13 @@ import {
   X,
 } from "lucide-react";
 
+const API_BASE = (
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+const WS_BASE = API_BASE.replace(/^http(s?):\/\//i, (_, s) =>
+  s ? "wss://" : "ws://",
+);
+
 export default function Chat({ targetDevice, setActiveTab }) {
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState("");
@@ -30,7 +37,6 @@ export default function Chat({ targetDevice, setActiveTab }) {
     localStorage.getItem("mesh_alias") ||
     "Operator";
 
-  // Deterministic mock cryptographic fingerprint generator for E2E
   const generateFingerprint = (id1, id2) => {
     const combined = [id1, id2].sort().join("-");
     let hash = 0;
@@ -45,9 +51,7 @@ export default function Chat({ targetDevice, setActiveTab }) {
   const cryptoFingerprint = generateFingerprint(currentUsername, targetMac);
 
   useEffect(() => {
-    const wsHost = window.location.hostname;
-    const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${wsProtocol}//${wsHost}:5000/api/ws/mesh/${encodeURIComponent(currentUsername)}`;
+    const wsUrl = `${WS_BASE}/api/ws/mesh/${encodeURIComponent(currentUsername)}`;
 
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       return;
@@ -124,7 +128,6 @@ export default function Chat({ targetDevice, setActiveTab }) {
     loadChatData();
   }, [targetMac]);
 
-  // FIX: Auto-sync outbox queue as soon as WebSocket connects & becomes available
   useEffect(() => {
     if (
       wsStatus === "Connected" &&
@@ -198,7 +201,6 @@ export default function Chat({ targetDevice, setActiveTab }) {
     scrollToBottom();
   }, [messages]);
 
-  // Send Message with Multi-Hop Routing support flag
   const handleSendMessage = (e, filePayload = null, fileType = null) => {
     if (e) e.preventDefault();
     if (!inputText.trim() && !filePayload) return;
@@ -214,7 +216,7 @@ export default function Chat({ targetDevice, setActiveTab }) {
       text: inputText,
       file: filePayload,
       fileType: fileType,
-      hopCount: 0, // Direct link 0 hops
+      hopCount: 0,
       timestamp: timeString,
       status: "sent",
     };
@@ -300,7 +302,6 @@ export default function Chat({ targetDevice, setActiveTab }) {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* E2E Encryption Fingerprint Button */}
           <button
             onClick={() => setShowKeyModal(true)}
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer"

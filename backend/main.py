@@ -29,3 +29,8 @@ app.include_router(ws_router, prefix="/api")
 @app.get("/")
 def root():
     return {"status": "Aetheris Secure Mesh PostgreSQL Backend Running"}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=8000, reload=False)
